@@ -16,11 +16,18 @@ ENTRY = (
 
 
 def main() -> None:
-    # Gate self-check: the entry must be 1-160 chars, not only whitespace.
+    # Gate self-check: the entry must be 1-160 chars, not only whitespace,
+    # and exactly one line.
     assert 1 <= len(ENTRY) <= 160 and ENTRY.strip(), "entry fails the gate"
+    assert "\n" not in ENTRY, "entry must be a single line"
     os.makedirs("/output", exist_ok=True)
     with open("/output/entry.txt", "w", encoding="utf-8") as f:
         f.write(ENTRY + "\n")
+    # Post-write verification: read the file back and confirm the emitted
+    # bytes are exactly the entry plus one trailing newline.
+    with open("/output/entry.txt", "r", encoding="utf-8") as f:
+        written = f.read()
+    assert written == ENTRY + "\n", "written output differs from entry"
 
 
 if __name__ == "__main__":
